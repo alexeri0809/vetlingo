@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VetLingo</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#f4fbf6;color:#1f2d26}
+main{max-width:640px;margin:auto;padding:16px}
+h1{color:#1b8a4b;margin:8px 0}
+.card{background:#fff;border-radius:16px;padding:20px;margin:12px 0;box-shadow:0 2px 8px #0001}
+button{font:inherit;cursor:pointer;border:2px solid #d5e6da;background:#fff;color:inherit;border-radius:12px;padding:12px 16px}
+button:disabled{cursor:default}
+.main{background:#1b8a4b;border-color:#1b8a4b;color:#fff;font-weight:700}
+.tabs,.stats{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button.on{background:#1b8a4b;color:#fff;border-color:#1b8a4b}
+.stats span{background:#fff;border-radius:99px;padding:6px 14px;font-weight:700}
+.opt{display:block;width:100%;text-align:left;margin:8px 0}
+.opt.ok{background:#d9f7e3;border-color:#1b8a4b}
+.opt.no{background:#ffe1e1;border-color:#d33}
+.bar{height:12px;background:#dfeee3;border-radius:9px;overflow:hidden}
+.bar div{height:100%;background:#1b8a4b}
+input{font:inherit;padding:12px;border-radius:12px;border:2px solid #d5e6da;width:100%;margin:8px 0}
+small{color:#5b6f63}
+table{width:100%;border-collapse:collapse;text-align:center}
+th,td{border:1px solid #d5e6da;padding:6px}
+.dica{background:#fff6d6;border-radius:12px;padding:12px}
+figure{margin:12px 0;text-align:center}
+figure img{max-width:100%;max-height:320px;border-radius:12px;display:block;margin:0 auto 6px}
+body{background-size:cover;background-position:center;background-attachment:fixed;min-height:100vh}
+#fundo{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#fundo span{position:absolute;font-size:32px;opacity:.55}
+h1{background:#ffffffdd;border-radius:12px;padding:4px 10px}
+.icone{display:inline-block;width:32px;vertical-align:middle;text-align:center}
+#quarto{position:relative;height:420px;border-radius:16px;border-bottom:70px solid #d9b38c;overflow:hidden}
+.peca{position:absolute;transform:translate(-50%,-50%);cursor:grab;touch-action:none;user-select:none;line-height:1;text-align:center}
+.peca svg{width:100%;height:100%;pointer-events:none}
+#chat p{white-space:pre-wrap;padding:10px;border-radius:12px;background:#eef6f0}
+#chat p.user{background:#fff6d6;margin-left:40px}
+input[type=color]{width:70px;height:40px;padding:2px;vertical-align:middle}
+</style>
+</head>
+<body>
+<div id="fundo" aria-hidden="true"></div>
+<main id="app"></main>
+<script>
+// Cada pergunta: [pergunta, certa, errada, errada, errada, resumo, explicação detalhada]
+const DISCIPLINAS = {
+"Anatomia": [
+["Quantas vértebras cervicais tem o cavalo?","7","5","8","13","O cavalo tem 7, como quase todos os mamíferos.","O pescoço comprido do cavalo não tem mais vértebras do que o de um gato: cada vértebra é que é mais longa. C1 é o atlas (permite o movimento de 'sim') e C2 é o áxis (permite rodar a cabeça)."],
+["Quantos dentes permanentes tem um cão adulto?","42","30","32","44","O cão tem 42; o gato tem 30.","Por cada metade, o cão tem em cima 3 incisivos, 1 canino, 4 pré-molares e 2 molares; em baixo tem 3 molares. São 20 em cima e 22 em baixo. O gato, carnívoro estrito, tem menos pré-molares e molares."],
+["Qual destes animais não tem vesícula biliar?","Cavalo","Cão","Vaca","Gato","No cavalo, a bílis passa continuamente para o duodeno.","O fígado do cavalo produz bílis na mesma, só não a armazena. Isto combina com um animal que, em pastoreio, come durante muitas horas e tem alimento a chegar ao intestino quase sempre."],
+["Qual é o maior compartimento do estômago de um bovino adulto?","Rúmen","Retículo","Omaso","Abomaso","O rúmen é a grande câmara de fermentação.","O rúmen ocupa quase todo o lado esquerdo do abdómen. Por isso o timpanismo (acumulação de gás) se vê como um inchaço no flanco esquerdo. No vitelo lactente, o maior é o abomaso."],
+["Qual é o estômago glandular dos ruminantes?","Abomaso","Rúmen","Retículo","Omaso","O abomaso produz ácido e enzimas.","Rúmen, retículo e omaso não têm glândulas digestivas. Só o abomaso segrega ácido clorídrico e pepsinogénio, e digere também os microrganismos que vêm do rúmen, uma fonte importante de proteína."],
+["A rótula do cão é um osso...","sesamoide","longo","pneumático","irregular","Está inserida no tendão do quadricípite.","Os sesamoides formam-se dentro de tendões e reduzem o atrito. A luxação da rótula é frequente em cães de raças pequenas: a rótula sai do sulco do fémur e o animal pode saltitar numa pata."],
+["Quantas vértebras torácicas tem, normalmente, o cão?","13","7","12","18","O cão tem 13; o cavalo tem 18.","Há um par de costelas por vértebra torácica, por isso o cão tem 13 pares. Numa radiografia, contar costelas ajuda a localizar lesões. Os humanos têm 12, o que é uma confusão comum."],
+["O que liga principalmente o membro anterior do cão ao tronco?","Músculos","Uma articulação com o sacro","Uma clavícula completa","A pélvis","Esta união muscular chama-se sinsarcose.","O cão não tem uma clavícula funcional: a escápula está presa ao tórax só por músculos, como o serrátil ventral. Isto aumenta a passada e amortece o impacto ao correr."]
+],
+"Histologia": [
+["Que epitélio reveste o interior dos vasos de um animal?","Pavimentoso simples","Cúbico estratificado","Cilíndrico simples","De transição","É o endotélio.","Uma só camada de células achatadas permite trocas rápidas entre o sangue e os tecidos, por exemplo nos capilares. Vários estratos dificultariam a passagem de oxigénio e nutrientes."],
+["Que epitélio reveste a bexiga do gato?","De transição (urotélio)","Pavimentoso simples","Cilíndrico ciliado","Cúbico simples","Adapta-se à distensão.","Com a bexiga vazia, o urotélio parece espesso e com células arredondadas; cheia, fica mais fino e achatado. Também impede que a urina volte a ser absorvida."],
+["Que células reabsorvem o tecido ósseo?","Osteoclastos","Osteoblastos","Osteócitos","Condrócitos","Os osteoclastos reabsorvem; os osteoblastos formam.","Os osteoclastos libertam cálcio para o sangue. Numa vaca leiteira no início da lactação, a reabsorção aumenta para compensar o cálcio que vai para o leite."],
+["Qual é o principal colagénio do osso?","Tipo I","Tipo II","Tipo III","Tipo IV","O tipo II é o da cartilagem.","O tipo I dá resistência à tração, no osso e nos tendões (como o flexor digital do cavalo). O III está nas fibras reticulares e o IV nas membranas basais."],
+["Que células produzem muco no intestino do cão?","Células caliciformes","Células de Paneth","Enterócitos","Fibroblastos","São glândulas unicelulares.","O muco protege e lubrifica a parede. As caliciformes tornam-se mais numerosas para o final do intestino, onde as fezes são mais secas. Os enterócitos servem sobretudo para absorver."],
+["Que células formam mielina nos nervos periféricos?","Células de Schwann","Oligodendrócitos","Astrócitos","Micróglia","No sistema nervoso central são os oligodendrócitos.","Cada célula de Schwann envolve um segmento de um só axónio. A mielina acelera o impulso. Nos nervos periféricos, as células de Schwann ajudam na regeneração após uma lesão."],
+["Os discos intercalares são característicos do músculo...","cardíaco","esquelético","liso","de todos os tipos","Ligam os cardiomiócitos.","Têm junções que mantêm as células unidas e junções de hiato que passam o sinal elétrico. Assim, o coração de qualquer mamífero contrai de forma coordenada."],
+["Que cartilagem forma os anéis da traqueia do cão?","Hialina","Elástica","Fibrosa","Nenhuma","Mantém a via aérea aberta.","Os anéis têm forma de C. No colapso da traqueia, frequente em cães de raças pequenas como o Yorkshire, a cartilagem perde rigidez e surge uma tosse parecida com o grasnar de um ganso."]
+],
+"Bioquímica": [
+["Onde ocorre a glicólise numa célula animal?","No citosol","Na matriz mitocondrial","No núcleo","No lisossoma","Não precisa de mitocôndrias.","A glicólise dá 2 ATP e 2 piruvatos por glicose, mesmo sem oxigénio. Os eritrócitos dos mamíferos não têm mitocôndrias e dependem dela. Num galgo em sprint, o piruvato é em parte convertido em lactato."],
+["Onde ocorre o ciclo de Krebs?","Na matriz mitocondrial","No citosol","No complexo de Golgi","No núcleo","Gera NADH e FADH2.","Por cada acetil-CoA saem 3 NADH, 1 FADH2 e 1 GTP ou ATP. O NADH e o FADH2 entregam eletrões à cadeia respiratória, na membrana interna da mitocôndria."],
+["Qual o ácido gordo volátil que a vaca usa mais para produzir glicose?","Propionato","Acetato","Butirato","Palmitato","O propionato entra na gliconeogénese.","Os microrganismos do rúmen consomem quase toda a glicose da dieta, por isso a vaca tem de a fabricar no fígado. O acetato e o butirato não dão ganho líquido de glicose."],
+["Onde ocorre principalmente o ciclo da ureia nos mamíferos?","No fígado","No rim","No músculo","No baço","O fígado produz; o rim elimina.","A amónia é tóxica para o cérebro. Num cão com shunt portossistémico, o sangue contorna o fígado, a amónia acumula-se e podem surgir sinais neurológicos, muitas vezes depois de comer."],
+["Que nutriente é essencial na dieta do gato?","Taurina","Glicose","Vitamina C","Colesterol","A falta causa doença cardíaca e da retina.","O gato sintetiza pouca taurina e perde-a na bílis. Ela existe nos tecidos animais, e é uma das razões por que o gato não deve comer só comida de cão."],
+["Que animal não consegue produzir a sua própria vitamina C?","Porquinho-da-índia","Cão","Gato","Vaca","Falta-lhe a enzima L-gulonolactona oxidase.","O porquinho-da-índia precisa de vitamina C todos os dias. A falta dá escorbuto, com dor nas articulações e problemas nas gengivas. Cães, gatos e vacas produzem-na no fígado."],
+["Que açúcar é o principal do leite da vaca?","Lactose","Sacarose","Maltose","Frutose","É formada por glicose e galactose.","A lactase, no intestino, separa os dois açúcares. A sua atividade costuma baixar depois do desmame, e por isso muitos gatos adultos ficam com diarreia ao beber leite."],
+["Que ião é essencial para a contração muscular e baixa na febre do leite?","Cálcio","Ferro","Iodo","Cloreto","A febre do leite é uma hipocalcemia.","Perto do parto, o colostro e o leite retiram muito cálcio do sangue. A vaca fica fraca e pode deitar-se sem conseguir levantar. É uma urgência veterinária."]
+],
+"Fisiologia": [
+["Qual é o pacemaker natural do coração do cão?","Nó sinoauricular","Nó auriculoventricular","Feixe de His","Fibras de Purkinje","É onde o impulso começa.","O nó sinoauricular dispara mais depressa que os outros e por isso manda no ritmo. No cão saudável é normal o ritmo acelerar na inspiração e abrandar na expiração (arritmia sinusal respiratória)."],
+["O que faz a hormona antidiurética (ADH)?","Aumenta a reabsorção de água","Aumenta a produção de urina","Baixa a glicemia","Estimula a ovulação","Atua nos tubos coletores do rim.","A ADH coloca canais de água (aquaporinas) nas células do tubo coletor, e a urina fica mais concentrada. Na diabetes insípida falta a ADH ou o rim não lhe responde, e o animal bebe e urina muito."],
+["Que hormona baixa a glicemia?","Insulina","Glucagon","Cortisol","Adrenalina","Faz a glicose entrar nas células.","O glucagon, o cortisol e a adrenalina fazem subir a glicemia. Num cão diabético, a falta de insulina deixa a glicose no sangue e ela passa para a urina, arrastando água."],
+["Que células do estômago produzem ácido clorídrico?","Parietais","Principais","Mucosas","G","As principais produzem pepsinogénio.","As células G libertam gastrina, que estimula as parietais. O ácido transforma o pepsinogénio em pepsina e ajuda o cão a digerir proteína e osso."],
+["Que hormona mantém a gestação na cadela?","Progesterona","Oxitocina","LH","Prolactina","Mantém o útero em repouso.","Na cadela, a progesterona vem sobretudo dos corpos lúteos durante toda a gestação. A queda dos seus níveis antecede o parto; a oxitocina provoca depois as contrações."],
+["Que hormona faz subir o cálcio no sangue?","Paratormona","Calcitonina","Insulina","Melatonina","Atua no osso e no rim.","A paratormona liberta cálcio do osso, poupa-o no rim e ativa a vitamina D, que aumenta a absorção intestinal. A calcitonina tem o efeito oposto."],
+["Qual é o principal mecanismo de arrefecimento do cão?","Arfar","Suar por todo o corpo","Tremer","Eriçar o pelo","Evapora água nas vias respiratórias.","O cão só tem glândulas sudoríparas úteis em zonas como as almofadas das patas. Raças de focinho curto arfam com menos eficácia e têm maior risco de golpe de calor."],
+["Qual destes animais é um fermentador do intestino posterior?","Cavalo","Vaca","Ovelha","Cabra","O cavalo fermenta no ceco e no cólon.","Vaca, ovelha e cabra são ruminantes e fermentam antes do estômago glandular. No cavalo, o alimento passa primeiro pelo estômago e intestino delgado e só depois é fermentado."]
+]
+};
+
+// ---------- Loja ----------
+const LOJA = [
+ ["cao","🐶","Cachorrinho",40],["gato","🐱","Gatinho",40],["coelho","🐰","Coelhinho",50],["pato","🦆","Patinho",50],
+ ["capivara",'<svg viewBox="0 0 64 64"><ellipse cx="32" cy="38" rx="24" ry="22" fill="#b9845a"/><circle cx="14" cy="18" r="6" fill="#8d5f3d"/><circle cx="50" cy="18" r="6" fill="#8d5f3d"/><ellipse cx="32" cy="46" rx="15" ry="11" fill="#d6a77c"/><circle cx="22" cy="32" r="3"/><circle cx="42" cy="32" r="3"/><circle cx="27" cy="44" r="2"/><circle cx="37" cy="44" r="2"/><circle cx="32" cy="14" r="8" fill="#ffa52b"/></svg>',"Capivara",70],
+ ["ovelha",'<svg viewBox="0 0 64 64"><g fill="#fff" stroke="#b9c6bf"><circle cx="18" cy="24" r="12"/><circle cx="46" cy="24" r="12"/><circle cx="32" cy="17" r="13"/><circle cx="17" cy="42" r="12"/><circle cx="47" cy="42" r="12"/><circle cx="32" cy="47" r="13"/></g><ellipse cx="32" cy="34" rx="14" ry="16" fill="#4d4340"/><circle cx="26" cy="31" r="3" fill="#fff"/><circle cx="38" cy="31" r="3" fill="#fff"/><path d="M27 41q5 4 10 0" stroke="#fff" fill="none" stroke-width="2"/></svg>',"Ovelhinha",70],
+ ["flor","🌸","Flores",60],["laco","🎀","Laços",60],["cavalo","🐴","Cavalinho",80],["vaca","🐮","Vaquinha",80],["coracao","💖","Corações",100]
+];
+
+// ---------- Explicações ----------
+const caixa = (x,y,w,t,c="#e3f6e9") => `<rect x="${x}" y="${y}" width="${w}" height="44" rx="10" fill="${c}" stroke="#1b8a4b"/><text x="${x+w/2}" y="${y+27}" text-anchor="middle" font-size="13">${t}</text>`;
+const seta = (x1,y1,x2,y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1b8a4b" stroke-width="2" marker-end="url(#s)"/>`;
+const desenho = (h,c,legenda) => `<svg viewBox="0 0 360 ${h}" role="img" aria-label="${legenda}" style="width:100%;height:auto"><defs><marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1b8a4b"/></marker></defs>${c}</svg><small>${legenda}</small>`;
+const coluna = (nomes) => nomes.map((n,i) => caixa(60,i*66+4,240,n) + (i ? seta(180,i*66-18,180,i*66+4) : "")).join("");
+const tabela = linhas => `<table>${linhas.map((l,i) => `<tr>${l.map(c => i ? `<td>${c}</td>` : `<th>${c}</th>`).join("")}</tr>`).join("")}</table>`;
+
+const AULAS = {
+"Anatomia": [
+ { titulo: "A coluna vertebral", foto: "Vertebral_column",
+   texto: ["A coluna divide-se em cinco regiões: cervical (pescoço), torácica (onde se ligam as costelas), lombar, sagrada (vértebras fundidas) e caudal.", "Quase todos os mamíferos têm 7 cervicais. As outras regiões variam com a espécie."],
+   visual: tabela([["Espécie","C","T","L","S"],["Cão","7","13","7","3"],["Gato","7","13","7","3"],["Cavalo","7","18","6","5"],["Bovino","7","13","6","5"]]),
+   dica: "Cavalo: muitas costelas, 18 torácicas." },
+ { titulo: "O estômago dos ruminantes", foto: "Rumen",
+   texto: ["Têm quatro compartimentos. O rúmen, o retículo e o omaso são pré-estômagos; o abomaso é o estômago glandular.", "No rúmen, os microrganismos fermentam a fibra e produzem ácidos gordos voláteis. O retículo trabalha em conjunto com o rúmen e o omaso absorve água."],
+   visual: desenho(264, coluna(["Rúmen: fermentação","Retículo: seleciona partículas","Omaso: absorve água","Abomaso: ácido e enzimas"]), "Percurso simplificado do alimento; há também ruminação e mistura entre rúmen e retículo."),
+   dica: "O abomaso faz o trabalho do estômago de um cão ou de um cavalo." }
+],
+"Histologia": [
+ { titulo: "Tipos de epitélio", foto: "Epithelium",
+   texto: ["O epitélio reveste superfícies e forma glândulas. Classifica-se pelo número de camadas (simples ou estratificado) e pela forma das células.", "Camada fina facilita as trocas; várias camadas protegem."],
+   visual: desenho(110, [0,1,2,3,4].map(i=>`<rect x="${10+i*22}" y="55" width="22" height="12" fill="#e3f6e9" stroke="#1b8a4b"/><circle cx="${21+i*22}" cy="61" r="3" fill="#1b8a4b"/>`).join("") + [0,1,2,3].map(i=>`<rect x="${134+i*26}" y="41" width="26" height="26" fill="#e3f6e9" stroke="#1b8a4b"/><circle cx="${147+i*26}" cy="54" r="5" fill="#1b8a4b"/>`).join("") + [0,1,2,3,4].map(i=>`<rect x="${252+i*20}" y="17" width="20" height="50" fill="#e3f6e9" stroke="#1b8a4b"/><circle cx="${262+i*20}" cy="53" r="5" fill="#1b8a4b"/>`).join("") + `<g font-size="12" text-anchor="middle"><text x="65" y="90">Pavimentoso</text><text x="186" y="90">Cúbico</text><text x="302" y="90">Cilíndrico</text></g>`, "Os três formatos, em epitélio simples."),
+   dica: "Vasos: pavimentoso simples. Intestino do cão: cilíndrico simples." },
+ { titulo: "As células do osso", foto: "Bone",
+   texto: ["O osso está sempre a ser renovado. Os osteoblastos produzem a matriz; quando ficam presos nela passam a osteócitos.", "Os osteoclastos são células grandes, com vários núcleos, que reabsorvem o osso."],
+   visual: desenho(110, caixa(5,10,150,"Osteoblasto: forma") + caixa(205,10,150,"Osteócito: mantém") + seta(155,32,205,32) + caixa(105,62,150,"Osteoclasto: destrói","#ffe9e0"), "Funções das três células principais."),
+   dica: "Blasto constrói, clasto parte." }
+],
+"Bioquímica": [
+ { titulo: "Da glicose à energia", foto: "Cellular_respiration",
+   texto: ["A glicólise, no citosol, transforma 1 glicose em 2 piruvatos, com um ganho de 2 ATP e 2 NADH.", "Com oxigénio, o piruvato entra na mitocôndria, passa a acetil-CoA e segue para o ciclo de Krebs. O NADH e o FADH2 alimentam a cadeia respiratória, que produz a maior parte do ATP."],
+   visual: desenho(330, coluna(["Glicose","Piruvato (glicólise, citosol)","Acetil-CoA (mitocôndria)","Ciclo de Krebs (matriz)","Cadeia respiratória: ATP"]), "Respiração aeróbia, resumida."),
+   dica: "Citosol primeiro, mitocôndria depois." },
+ { titulo: "Proteínas e enzimas", foto: "Enzyme",
+   texto: ["As proteínas são cadeias de aminoácidos unidos por ligações peptídicas. A sua forma determina a função.", "As enzimas ligam o substrato no centro ativo e baixam a energia de ativação. Temperatura e pH extremos podem desnaturá-las."],
+   visual: desenho(110, caixa(5,30,100,"E + S") + seta(105,52,130,52) + caixa(130,30,100,"Complexo ES") + seta(230,52,255,52) + caixa(255,30,100,"E + P"), "A enzima (E) liga o substrato (S), forma o produto (P) e fica livre."),
+   dica: "A enzima não é consumida. A renina do abomaso do vitelo coagula o leite." }
+],
+"Fisiologia": [
+ { titulo: "A condução elétrica do coração", foto: "Electrical_conduction_system_of_the_heart",
+   texto: ["O impulso começa no nó sinoauricular, na aurícula direita, e espalha-se pelas aurículas.", "No nó auriculoventricular há um pequeno atraso, que dá tempo aos ventrículos para encher. Depois segue pelo feixe de His e pelas fibras de Purkinje."],
+   visual: desenho(264, coluna(["Nó sinoauricular","Nó auriculoventricular (atraso)","Feixe de His e ramos","Fibras de Purkinje"]), "Ordem da condução do impulso."),
+   dica: "No ECG: P são as aurículas, QRS os ventrículos, T a repolarização ventricular." },
+ { titulo: "Controlo da glicemia", foto: "Blood_sugar_regulation",
+   texto: ["O pâncreas controla a glicose no sangue. Depois de comer, as células beta libertam insulina.", "Em jejum, as células alfa libertam glucagon, que faz o fígado libertar glicose.", "Cães e gatos podem ter diabetes: bebem e urinam muito e emagrecem apesar de comerem."],
+   visual: desenho(130, caixa(5,10,170,"Glicemia alta: insulina") + seta(175,32,210,32) + caixa(210,10,145,"Glicemia desce") + caixa(5,75,170,"Glicemia baixa: glucagon","#ffe9e0") + seta(175,97,210,97) + caixa(210,75,145,"Glicemia sobe","#ffe9e0"), "Duas hormonas com efeitos opostos."),
+   dica: "Insulina guarda, glucagon liberta." }
+]
+};
+
+function aprender(n) {
+  const a = AULAS[aba][n];
+  app.innerHTML = `<button id="voltar">← Voltar</button>
+    <div class="card"><h2>${a.titulo}</h2>${a.texto.map(t => `<p>${t}</p>`).join("")}${a.visual}
+    <p class="dica">💡 ${a.dica}</p><figure id="foto"><small>A carregar imagem…</small></figure></div>
+    <button class="main" id="praticar">Praticar ${aba}</button>`;
+  window.scrollTo(0, 0);
+  document.getElementById("voltar").onclick = inicio;
+  document.getElementById("praticar").onclick = () => comecar(baralhar(DISCIPLINAS[aba]).slice(0, 5));
+  const alvo = document.getElementById("foto");
+  fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + a.foto)
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(d => {
+      if (!d.thumbnail) throw 0;
+      alvo.innerHTML = `<img src="${d.thumbnail.source}" alt="Imagem sobre ${a.titulo}"><small>Imagem do artigo da <a href="${d.content_urls.desktop.page}" target="_blank" rel="noopener">Wikipédia (em inglês)</a></small>`;
+    })
+    .catch(() => { alvo.innerHTML = `<small>Não foi possível carregar a imagem (verifica a internet).</small>`; });
+}
+
+const CHAVE = "vetlingo";
+const app = document.getElementById("app");
+let conta = null, aba = Object.keys(DISCIPLINAS)[0], licao = null, aviso = "";
+try { conta = JSON.parse(localStorage.getItem(CHAVE)); } catch (e) {}
+
+const guardar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(conta)); } catch (e) { aviso = "Não foi possível guardar o progresso neste browser."; } };
+const dia = (d = new Date()) => d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+const baralhar = a => a.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+const limpar = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function entradaDiaria() {
+  const hoje = dia();
+  if (conta.ultimo === hoje) return;
+  const ontem = new Date(); ontem.setDate(ontem.getDate() - 1);
+  conta.seguidos = conta.ultimo === dia(ontem) ? conta.seguidos + 1 : 1;
+  const bonus = 10 + Math.min(conta.seguidos, 10) * 2;
+  conta.pontos += bonus;
+  conta.ultimo = hoje;
+  aviso = "Bónus diário: +" + bonus + " estrelas!";
+  guardar();
+}
+
+const tenho = () => conta.compras || (conta.compras = []);
+
+function enfeitar() {
+  document.body.style.backgroundImage = conta && conta.foto ? `url(${conta.foto})` : "none";
+}
+
+function cantinho() {
+  conta.quarto = conta.quarto || {};
+  app.innerHTML = `<button id="voltar">← Voltar</button><div class="card"><h2>🏡 Cantinho da ${limpar(conta.nome)}</h2>
+    <p>Carrega num objeto para o pôr ou tirar. Depois arrasta-o.</p>
+    <div class="tabs">${LOJA.filter(i => tenho().includes(i[0])).map(i => `<button data-por="${i[0]}">${i[2]}</button>`).join("") || "Ainda não compraste nada. Passa pela loja!"}</div>
+    <p><label>Cor da parede <input type="color" id="cor" value="${conta.cor || "#ffe4ef"}"></label> <label>Tamanho <input type="range" id="tam" min="40" max="140" value="${conta.tam || 72}"></label></p>
+    <div id="quarto" style="background:${conta.cor || "#ffe4ef"}"></div></div>`;
+  const quarto = document.getElementById("quarto");
+  const desenhar = () => {
+    quarto.innerHTML = "";
+    Object.entries(conta.quarto).forEach(([id, pos]) => {
+      const item = LOJA.find(i => i[0] === id);
+      if (!item) return;
+      const el = document.createElement("div");
+      el.className = "peca"; el.dataset.id = id; el.innerHTML = item[1];
+      el.style.cssText = `left:${pos.x}%;top:${pos.y}%;width:${conta.tam || 72}px;height:${conta.tam || 72}px;font-size:${(conta.tam || 72) * 0.8}px`;
+      el.onpointerdown = e => { el.setPointerCapture(e.pointerId); };
+      el.onpointermove = e => {
+        if (!el.hasPointerCapture(e.pointerId)) return;
+        const r = quarto.getBoundingClientRect();
+        pos.x = Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100));
+        pos.y = Math.max(0, Math.min(100, (e.clientY - r.top) / r.height * 100));
+        el.style.left = pos.x + "%"; el.style.top = pos.y + "%";
+      };
+      el.onpointerup = guardar;
+      quarto.appendChild(el);
+    });
+  };
+  document.getElementById("voltar").onclick = inicio;
+  app.querySelectorAll("[data-por]").forEach(b => b.onclick = () => {
+    const id = b.dataset.por;
+    if (conta.quarto[id]) delete conta.quarto[id]; else conta.quarto[id] = { x: 50, y: 50 };
+    guardar(); desenhar();
+  });
+  document.getElementById("cor").oninput = e => { conta.cor = e.target.value; quarto.style.background = conta.cor; guardar(); };
+  document.getElementById("tam").oninput = e => { conta.tam = +e.target.value; guardar(); desenhar(); };
+  desenhar();
+}
+
+let conversa = [];
+function assistente() {
+  app.innerHTML = `<button id="voltar">← Voltar</button><div class="card"><h2>🤖 Perguntar ao assistente</h2>
+    <small>A IA pode errar. Confirma o que for importante nos apontamentos.</small><div id="chat"></div>
+    <input id="codigo" type="password" placeholder="Código secreto" value="${limpar(conta.codigo || "")}">
+    <input id="duvida" placeholder="Escreve a tua dúvida" maxlength="2000">
+    <button class="main" id="enviar">Enviar</button><p id="estado"></p></div>`;
+  const chat = document.getElementById("chat"), duvida = document.getElementById("duvida"), estado = document.getElementById("estado"), enviar = document.getElementById("enviar");
+  const mostrar = () => {
+    chat.innerHTML = "";
+    conversa.forEach(m => { const p = document.createElement("p"); p.className = m.role; p.textContent = m.content; chat.appendChild(p); });
+  };
+  const mandar = async () => {
+    const texto = duvida.value.trim();
+    if (!texto || enviar.disabled) return;
+    conta.codigo = document.getElementById("codigo").value; guardar();
+    enviar.disabled = true; estado.textContent = "A pensar…";
+    const mensagens = [...conversa, { role: "user", content: texto }];
+    try {
+      const r = await fetch("/api/perguntar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ codigo: conta.codigo, mensagens }) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.erro);
+      conversa = [...mensagens, { role: "assistant", content: d.resposta }];
+      duvida.value = ""; estado.textContent = ""; mostrar();
+    } catch (e) {
+      estado.textContent = e.message === "Código errado." || (e.message || "").startsWith("O assistente") ? e.message : "O assistente só funciona no site publicado, com internet.";
+    }
+    enviar.disabled = false;
+  };
+  document.getElementById("voltar").onclick = inicio;
+  enviar.onclick = mandar;
+  duvida.onkeydown = e => { if (e.key === "Enter") mandar(); };
+  mostrar();
+}
+
+function loja() {
+  app.innerHTML = `<button id="voltar">← Voltar</button><div class="card"><h2>🛍️ Loja</h2><p><b>⭐ ${conta.pontos} estrelas</b></p>
+    ${LOJA.map(([id, e, nome, preco]) => `<button class="opt" data-item="${id}" ${tenho().includes(id) || conta.pontos < preco ? "disabled" : ""}><span class="icone">${e}</span> ${nome} — ${tenho().includes(id) ? "comprado ✅" : preco + " ⭐"}</button>`).join("")}
+    </div><div class="card"><h3>📷 A tua foto no fundo</h3><input type="file" id="ficheiro" accept="image/*">${conta.foto ? `<button id="semfoto">Tirar foto</button>` : ""}<p id="msg"></p></div>`;
+  document.getElementById("voltar").onclick = inicio;
+  app.querySelectorAll("[data-item]").forEach(b => b.onclick = () => {
+    const item = LOJA.find(i => i[0] === b.dataset.item), id = item[0];
+    if (tenho().includes(id) || conta.pontos < item[3]) return;
+    conta.pontos -= item[3]; tenho().push(id);
+    guardar(); enfeitar(); loja();
+  });
+  document.getElementById("ficheiro").onchange = e => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1400 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = img.width * k; c.height = img.height * k;
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      conta.foto = c.toDataURL("image/jpeg", 0.7);
+      guardar(); enfeitar(); loja();
+    };
+    img.onerror = () => { document.getElementById("msg").textContent = "Não consegui abrir essa imagem."; };
+    if (e.target.files[0]) img.src = URL.createObjectURL(e.target.files[0]);
+  };
+  const sem = document.getElementById("semfoto");
+  if (sem) sem.onclick = () => { delete conta.foto; guardar(); enfeitar(); loja(); };
+}
+
+function inicio() {
+  licao = null;
+  if (!conta) {
+    app.innerHTML = `<h1>🐾 VetLingo</h1><div class="card"><h2>Cria a tua conta</h2>
+      <input id="nome" placeholder="O teu nome" maxlength="30">
+      <button class="main" id="criar">Começar</button></div>`;
+    document.getElementById("criar").onclick = () => {
+      const nome = document.getElementById("nome").value.trim();
+      if (!nome) return;
+      conta = { nome, pontos: 0, seguidos: 0, ultimo: "", erradas: [], feitas: {} };
+      guardar(); inicio();
+    };
+    return;
+  }
+  entradaDiaria();
+  enfeitar();
+  const perguntas = DISCIPLINAS[aba];
+  const erros = perguntas.filter(p => conta.erradas.includes(p[0]));
+  app.innerHTML = `<h1>🐾 Olá, ${limpar(conta.nome)}!</h1>
+    <div class="stats"><span>🔥 ${conta.seguidos} dia(s)</span><span>⭐ ${conta.pontos} estrelas</span><button id="loja">🛍️ Loja</button><button id="cantinho">🏡 Cantinho da ${limpar(conta.nome)}</button><button id="ia">🤖 Perguntar</button></div>
+    <p>${aviso}</p>
+    <div class="tabs">${Object.keys(DISCIPLINAS).map(n => `<button data-aba="${n}" class="${n === aba ? "on" : ""}">${n}</button>`).join("")}</div>
+    <div class="card"><h2>📖 Aprender</h2>${AULAS[aba].map((a, i) => `<button class="opt" data-aula="${i}">${a.titulo}</button>`).join("")}</div>
+    <div class="card"><h2>✏️ Praticar ${aba}</h2>
+      <p>${perguntas.length} perguntas · ${conta.feitas[aba] || 0} lição(ões) concluída(s)</p>
+      <button class="main" id="licao">Começar lição</button>
+      ${erros.length ? `<button id="rever">Rever erros (${erros.length})</button>` : ""}
+    </div>
+    <small>O progresso fica guardado apenas neste browser.</small>`;
+  app.querySelectorAll("[data-aba]").forEach(b => b.onclick = () => { aba = b.dataset.aba; aviso = ""; inicio(); });
+  document.getElementById("loja").onclick = loja;
+  document.getElementById("cantinho").onclick = cantinho;
+  document.getElementById("ia").onclick = assistente;
+  app.querySelectorAll("[data-aula]").forEach(b => b.onclick = () => aprender(+b.dataset.aula));
+  document.getElementById("licao").onclick = () => comecar(baralhar(perguntas).slice(0, 5));
+  const rever = document.getElementById("rever");
+  if (rever) rever.onclick = () => comecar(baralhar(erros).slice(0, 5));
+}
+
+function comecar(lista) { licao = { lista, i: 0, certas: 0 }; aviso = ""; pergunta(); }
+
+function pergunta() {
+  const p = licao.lista[licao.i];
+  const opcoes = baralhar(p.slice(1, 5));
+  app.innerHTML = `<div class="bar"><div style="width:${licao.i / licao.lista.length * 100}%"></div></div>
+    <div class="card"><h2>${p[0]}</h2>${opcoes.map(o => `<button class="opt">${o}</button>`).join("")}<div id="res"></div></div>
+    <button id="sair">Sair da lição</button>`;
+  document.getElementById("sair").onclick = inicio;
+  const botoes = app.querySelectorAll(".opt");
+  botoes.forEach(b => b.onclick = () => {
+    const certa = b.textContent === p[1];
+    botoes.forEach(x => { x.disabled = true; if (x.textContent === p[1]) x.classList.add("ok"); });
+    conta.erradas = conta.erradas.filter(q => q !== p[0]);
+    if (certa) { licao.certas++; conta.pontos += 5; }
+    else { b.classList.add("no"); conta.erradas.push(p[0]); }
+    guardar();
+    document.getElementById("res").innerHTML = `<p><b>${certa ? "Certo! +5 ⭐" : "Quase!"}</b> ${p[5]}</p>
+      ${certa ? `<details><summary>Saber mais</summary><p>${p[6]}</p></details>` : `<div class="dica"><p>Escolheste <b>${b.textContent}</b>. A resposta certa é <b>${p[1]}</b>.</p><p>${p[6]}</p></div>`}<button class="main" id="seguinte">Continuar</button>`;
+    document.getElementById("seguinte").onclick = () => { licao.i++; licao.i < licao.lista.length ? pergunta() : fim(); };
+  });
+}
+
+function fim() {
+  conta.feitas[aba] = (conta.feitas[aba] || 0) + 1;
+  guardar();
+  app.innerHTML = `<div class="card"><h1>Lição concluída 🎉</h1>
+    <p>Acertaste ${licao.certas} de ${licao.lista.length}.</p><button class="main" id="voltar">Voltar</button></div>`;
+  document.getElementById("voltar").onclick = inicio;
+}
+
+inicio();
+</script>
+</body>
+</html>
