@@ -39,6 +39,8 @@ h1{background:#ffffffdd;border-radius:12px;padding:4px 10px}
 #chat p{white-space:pre-wrap;padding:10px;border-radius:12px;background:#eef6f0}
 #chat p.user{background:#fff6d6;margin-left:40px}
 input[type=color]{width:70px;height:40px;padding:2px;vertical-align:middle}
+.botao{display:inline-block;text-decoration:none;color:inherit;border:2px solid #d5e6da;border-radius:12px;padding:12px 16px;background:#fff;margin:4px 0}
+.botao.main{background:#1b8a4b;color:#fff}
 </style>
 </head>
 <body>
@@ -372,17 +374,16 @@ function assistente() {
   app.innerHTML = `<button id="voltar">← Voltar</button><div class="card"><h2>🤖 Perguntar a uma IA</h2>
     <p>Escreve a dúvida e escolhe a IA. Se a pergunta não aparecer lá, cola-a com Ctrl+V.</p>
     <input id="duvida" placeholder="Escreve a tua dúvida" maxlength="1000">
-    <button class="main" data-ia="https://chatgpt.com/?q=">Abrir no ChatGPT</button>
-    <button data-ia="https://gemini.google.com/app">Abrir no Gemini</button>
+    <p><a class="botao main" data-ia="https://chatgpt.com/?q=" href="https://chatgpt.com/" target="_blank" rel="noopener">Abrir no ChatGPT</a>
+    <a class="botao" data-ia="https://gemini.google.com/app" href="https://gemini.google.com/app" target="_blank" rel="noopener">Abrir no Gemini</a></p>
     <p id="estado"></p><small>A IA pode errar. Confirma o que for importante nos apontamentos.</small></div>`;
   document.getElementById("voltar").onclick = inicio;
-  app.querySelectorAll("[data-ia]").forEach(botao => botao.onclick = () => {
-    const duvida = document.getElementById("duvida").value.trim(), estado = document.getElementById("estado");
-    if (!duvida) { estado.textContent = "Escreve primeiro a dúvida."; return; }
-    const texto = "Estou a estudar para entrar em Medicina Veterinária. Explica em português de Portugal, de forma simples e com exemplos em animais: " + duvida;
-    if (navigator.clipboard) navigator.clipboard.writeText(texto).catch(() => {});
-    const url = botao.dataset.ia;
-    window.open(url.endsWith("=") ? url + encodeURIComponent(texto) : url, "_blank", "noopener");
+  const caixaDuvida = document.getElementById("duvida");
+  const texto = () => caixaDuvida.value.trim() ? "Estou a estudar para entrar em Medicina Veterinária. Explica em português de Portugal, de forma simples e com exemplos em animais: " + caixaDuvida.value.trim() : "";
+  app.querySelectorAll("[data-ia]").forEach(link => {
+    const base = link.dataset.ia;
+    if (base.endsWith("=")) caixaDuvida.addEventListener("input", () => { link.href = texto() ? base + encodeURIComponent(texto()) : "https://chatgpt.com/"; });
+    link.onclick = () => { if (texto() && navigator.clipboard) navigator.clipboard.writeText(texto()).catch(() => {}); };
   });
 }
 
