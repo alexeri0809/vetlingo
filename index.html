@@ -368,39 +368,22 @@ function cantinho() {
   desenhar();
 }
 
-let conversa = [];
 function assistente() {
-  app.innerHTML = `<button id="voltar">← Voltar</button><div class="card"><h2>🤖 Perguntar ao assistente</h2>
-    <small>A IA pode errar. Confirma o que for importante nos apontamentos.</small><div id="chat"></div>
-    <input id="codigo" type="password" placeholder="Código secreto" value="${limpar(conta.codigo || "")}">
-    <input id="duvida" placeholder="Escreve a tua dúvida" maxlength="2000">
-    <button class="main" id="enviar">Enviar</button><p id="estado"></p></div>`;
-  const chat = document.getElementById("chat"), duvida = document.getElementById("duvida"), estado = document.getElementById("estado"), enviar = document.getElementById("enviar");
-  const mostrar = () => {
-    chat.innerHTML = "";
-    conversa.forEach(m => { const p = document.createElement("p"); p.className = m.role; p.textContent = m.content; chat.appendChild(p); });
-  };
-  const mandar = async () => {
-    const texto = duvida.value.trim();
-    if (!texto || enviar.disabled) return;
-    conta.codigo = document.getElementById("codigo").value; guardar();
-    enviar.disabled = true; estado.textContent = "A pensar…";
-    const mensagens = [...conversa, { role: "user", content: texto }];
-    try {
-      const r = await fetch("/api/perguntar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ codigo: conta.codigo, mensagens }) });
-      const d = await r.json();
-      if (!r.ok) throw new Error(d.erro);
-      conversa = [...mensagens, { role: "assistant", content: d.resposta }];
-      duvida.value = ""; estado.textContent = ""; mostrar();
-    } catch (e) {
-      estado.textContent = e.message === "Código errado." || (e.message || "").startsWith("O assistente") ? e.message : "O assistente só funciona no site publicado, com internet.";
-    }
-    enviar.disabled = false;
-  };
+  app.innerHTML = `<button id="voltar">← Voltar</button><div class="card"><h2>🤖 Perguntar a uma IA</h2>
+    <p>Escreve a dúvida e escolhe a IA. Se a pergunta não aparecer lá, cola-a com Ctrl+V.</p>
+    <input id="duvida" placeholder="Escreve a tua dúvida" maxlength="1000">
+    <button class="main" data-ia="https://chatgpt.com/?q=">Abrir no ChatGPT</button>
+    <button data-ia="https://gemini.google.com/app">Abrir no Gemini</button>
+    <p id="estado"></p><small>A IA pode errar. Confirma o que for importante nos apontamentos.</small></div>`;
   document.getElementById("voltar").onclick = inicio;
-  enviar.onclick = mandar;
-  duvida.onkeydown = e => { if (e.key === "Enter") mandar(); };
-  mostrar();
+  app.querySelectorAll("[data-ia]").forEach(botao => botao.onclick = () => {
+    const duvida = document.getElementById("duvida").value.trim(), estado = document.getElementById("estado");
+    if (!duvida) { estado.textContent = "Escreve primeiro a dúvida."; return; }
+    const texto = "Estou a estudar para entrar em Medicina Veterinária. Explica em português de Portugal, de forma simples e com exemplos em animais: " + duvida;
+    if (navigator.clipboard) navigator.clipboard.writeText(texto).catch(() => {});
+    const url = botao.dataset.ia;
+    window.open(url.endsWith("=") ? url + encodeURIComponent(texto) : url, "_blank", "noopener");
+  });
 }
 
 function loja() {
