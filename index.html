@@ -47,7 +47,42 @@ input[type=color]{width:70px;height:40px;padding:2px;vertical-align:middle}
 <script>
 // Cada pergunta: [pergunta, certa, errada, errada, errada, resumo, explicação detalhada]
 const DISCIPLINAS = {
+"Biologia": [
+["Qual é a unidade básica da vida?","A célula","O órgão","O sistema","O tecido","Todos os seres vivos têm células.","Há seres com uma só célula, como as bactérias, e outros com muitas, como um cão. A célula é a unidade mais pequena capaz de realizar as funções da vida."],
+["Que estrutura controla o que entra e sai da célula?","Membrana celular","Núcleo","Mitocôndria","Citoplasma","É a fronteira da célula.","A membrana envolve a célula e deixa passar umas substâncias e outras não. O núcleo guarda o ADN e o citoplasma é o interior onde estão os organelos."],
+["Qual é o organelo que produz a maior parte do ATP?","Mitocôndria","Núcleo","Ribossoma","Membrana","Faz a respiração celular.","O ATP é a energia que a célula consegue usar. As células musculares de um cão que corre muito têm muitas mitocôndrias. Os ribossomas produzem proteínas."],
+["O que é um gene?","Uma parte do ADN com informação","Uma célula do sangue","Um órgão","Um tipo de tecido","Muitas vezes codifica uma proteína.","Do maior para o mais pequeno: o cromossoma é feito de ADN e proteínas, e o ADN contém muitos genes."],
+["Quantos cromossomas tem normalmente uma célula do corpo humano?","46","23","78","64","São 23 pares.","23 é o número dos gâmetas (óvulo e espermatozoide). Cão: 78. Gato: 38. Cavalo: 64."],
+["O que é a hereditariedade?","Passar características aos descendentes","A digestão dos alimentos","A troca de gases","A divisão do trabalho entre órgãos","Vem dos progenitores.","A cor do pelo de um cachorro é herdada. O ambiente e a alimentação também podem influenciar outras características."],
+["Um conjunto de células semelhantes que trabalham juntas é um...","tecido","órgão","sistema","organismo","Célula, tecido, órgão, sistema, organismo.","O músculo do coração é um tecido; o coração é um órgão; coração e vasos formam o sistema cardiovascular."]
+],
+"Matemática": [
+["Quanto é 1/2 em número decimal?","0,5","0,2","0,75","1,2","Divide o numerador pelo denominador.","1 ÷ 2 = 0,5. O número de cima é o numerador e o de baixo o denominador."],
+["Quanto é 3/4 em número decimal?","0,75","0,34","0,43","1,33","3 ÷ 4.","Um quarto é 0,25, por isso três quartos são 3 × 0,25 = 0,75."],
+["Quanto é 25% de 80?","20","10","25","55","25% é um quarto.","25/100 × 80 = 20. Atalho: 25% é o mesmo que dividir por 4."],
+["Uma caixa tem 12 brinquedos e 1/3 são bolas. Quantas bolas há?","4","3","6","9","Divide 12 em 3 partes iguais.","12 ÷ 3 = 4. O denominador diz em quantas partes divides o total."],
+["3 cães comem 450 g. Quanto comem 6 cães, igual por cão?","900 g","600 g","750 g","225 g","O dobro dos cães, o dobro da comida.","Regra de três: x = 6 × 450 ÷ 3 = 900 g. Outra forma: cada cão come 150 g e 6 × 150 = 900 g."],
+["Um produto de 20 € tem 10% de desconto. Quanto pagas?","18 €","10 €","19,90 €","2 €","O desconto é 2 €.","10% de 20 € = 2 €. O preço final é 20 − 2 = 18 €. Os 2 € são o desconto, não o que pagas."]
+],
+"Física": [
+["Qual é a unidade SI da massa?","Quilograma (kg)","Newton (N)","Metro (m)","Grama (g)","O grama não é a unidade SI.","No Sistema Internacional a massa mede-se em kg, o comprimento em m e o tempo em s."],
+["Em que unidade se mede o peso?","Newton (N)","Quilograma (kg)","Metro (m)","Joule (J)","O peso é uma força.","Massa é a quantidade de matéria; peso é a força com que a gravidade a atrai. P = m × g."],
+["Um cão tem 10 kg de massa. Qual é o seu peso na Terra?","98 N","10 N","98 kg","19,8 N","P = m × g, com g = 9,8.","10 × 9,8 = 98 N. Na Lua a massa continuava 10 kg, mas o peso era menor."],
+["Quantos metros são 200 cm?","2 m","20 m","0,2 m","200 m","100 cm são 1 m.","Para passar de cm a m, divide por 100."],
+["Um cão percorre 30 m em 5 s. Qual é a velocidade média?","6 m/s","15 m/s","25 m/s","150 m/s","v = d ÷ t.","30 ÷ 5 = 6. Em média, percorre 6 metros em cada segundo."],
+["Quantos gramas são 2,5 kg?","2500 g","25 g","250 g","0,0025 g","1 kg são 1000 g.","Multiplica por 1000: 2,5 × 1000 = 2500 g."]
+],
+"Química": [
+["Que partículas estão no núcleo do átomo?","Protões e neutrões","Só eletrões","Protões e eletrões","Só moléculas","Os eletrões estão à volta.","Protões têm carga positiva, neutrões não têm carga e eletrões têm carga negativa."],
+["O que indica o número atómico?","O número de protões","O número de neutrões","A massa em gramas","O número de moléculas","Identifica o elemento.","Todo o átomo com 6 protões é carbono; com 8 é oxigénio."],
+["Qual é o símbolo do oxigénio?","O","Ox","Og","C","Uma letra maiúscula.","H é hidrogénio, C carbono, N azoto, O oxigénio. Og é outro elemento, o oganessono."],
+["A molécula de água é formada por...","2 átomos de H e 1 de O","1 átomo de H e 2 de O","2 átomos de H e 2 de O","3 átomos de O","A fórmula é H₂O.","O número pequeno indica quantos átomos há do elemento que está antes. Sem número, é 1."],
+["Um átomo neutro tem o mesmo número de...","protões e eletrões","protões e moléculas","neutrões e núcleos","elementos e átomos","As cargas anulam-se.","Se ganhar ou perder eletrões, passa a ser um ião, como Na⁺ ou Cl⁻."]
+],
 "Anatomia": [
+["O que significa o termo cranial?","Em direção à cabeça","Em direção à cauda","Em direção à barriga","Em direção às costas","Cranial vem de crânio.","Cranial é para a cabeça e caudal para a cauda. Dorsal é para as costas e ventral para a barriga."],
+["Onde estão o coração e os pulmões?","No tórax","No abdómen","Na pélvis","Na cauda","Protegidos pelas costelas.","O tórax fica à frente do abdómen. No abdómen estão o estômago, o fígado, os intestinos e os rins."],
+["O que estuda a anatomia?","A estrutura do corpo","Só as doenças","Só a alimentação","Só o comportamento","Como é o corpo.","A anatomia pergunta como é o corpo; a fisiologia pergunta como funciona."],
 ["Quantas vértebras cervicais tem o cavalo?","7","5","8","13","O cavalo tem 7, como quase todos os mamíferos.","O pescoço comprido do cavalo não tem mais vértebras do que o de um gato: cada vértebra é que é mais longa. C1 é o atlas (permite o movimento de 'sim') e C2 é o áxis (permite rodar a cabeça)."],
 ["Quantos dentes permanentes tem um cão adulto?","42","30","32","44","O cão tem 42; o gato tem 30.","Por cada metade, o cão tem em cima 3 incisivos, 1 canino, 4 pré-molares e 2 molares; em baixo tem 3 molares. São 20 em cima e 22 em baixo. O gato, carnívoro estrito, tem menos pré-molares e molares."],
 ["Qual destes animais não tem vesícula biliar?","Cavalo","Cão","Vaca","Gato","No cavalo, a bílis passa continuamente para o duodeno.","O fígado do cavalo produz bílis na mesma, só não a armazena. Isto combina com um animal que, em pastoreio, come durante muitas horas e tem alimento a chegar ao intestino quase sempre."],
@@ -137,7 +172,51 @@ const coluna = (nomes) => nomes.map((n,i) => caixa(60,i*66+4,240,n) + (i ? seta(
 const tabela = linhas => `<table>${linhas.map((l,i) => `<tr>${l.map(c => i ? `<td>${c}</td>` : `<th>${c}</th>`).join("")}</tr>`).join("")}</table>`;
 
 const AULAS = {
+"Biologia": [
+ { titulo: "A célula", foto: "Cell_(biology)",
+   texto: ["A célula é a unidade básica da vida. Um cão é feito de muitíssimas células, com funções diferentes."],
+   visual: tabela([["Estrutura","Função"],["Membrana","Controla o que entra e sai"],["Núcleo","Guarda a maior parte do ADN"],["Citoplasma","Onde estão os organelos"],["Mitocôndria","Produz ATP"]]),
+   dica: "Membrana = controlo, núcleo = informação, mitocôndria = energia." },
+ { titulo: "ADN, genes e cromossomas", foto: "DNA",
+   texto: ["O ADN guarda informação genética. Um gene é uma parte do ADN. Os cromossomas são ADN organizado com proteínas."],
+   visual: desenho(198, coluna(["Célula (núcleo)","Cromossoma","ADN e os seus genes"]), "Do maior para o mais pequeno."),
+   dica: "Humano 46, cão 78, gato 38, cavalo 64." },
+ { titulo: "Da célula ao animal", foto: "Biological_organisation",
+   texto: ["O corpo organiza-se em níveis. Exemplo: as células musculares do coração formam tecido; o coração é um órgão do sistema cardiovascular."],
+   visual: desenho(330, coluna(["Célula","Tecido","Órgão","Sistema","Organismo"]), "Níveis de organização."),
+   dica: "Cada nível é feito do anterior." }
+],
+"Matemática": [
+ { titulo: "Frações e percentagens", foto: "Fraction",
+   texto: ["Uma fração é uma parte de um todo. Para passar a decimal, divide o número de cima pelo de baixo.", "Percentagem quer dizer em cada 100. Para calcular 10% de 20: 20 × 10 ÷ 100 = 2."],
+   visual: tabela([["Percentagem","Fração","Decimal"],["50%","1/2","0,5"],["25%","1/4","0,25"],["75%","3/4","0,75"],["10%","1/10","0,1"]]),
+   dica: "50% é metade, 25% é um quarto." },
+ { titulo: "Regra de três simples", foto: "Cross-multiplication",
+   texto: ["Serve para quantidades proporcionais. Se 2 cães comem 300 g, quanto comem 4 cães, igual por cão?", "x = 4 × 300 ÷ 2 = 600 g."],
+   visual: tabela([["Cães","Comida"],["2","300 g"],["4","x = 600 g"]]),
+   dica: "Multiplica em cruz e divide pelo que sobra." }
+],
+"Física": [
+ { titulo: "Grandezas e unidades", foto: "International_System_of_Units",
+   texto: ["Uma grandeza é algo que se pode medir. Massa e peso são diferentes: o peso é uma força, P = m × g, com g = 9,8 m/s²."],
+   visual: tabela([["Grandeza","Unidade"],["Massa","kg"],["Peso (força)","N"],["Comprimento","m"],["Tempo","s"]]),
+   dica: "1 m = 100 cm. 1 kg = 1000 g." },
+ { titulo: "Velocidade média", foto: "Velocity",
+   texto: ["É a distância percorrida por unidade de tempo: v = d ÷ t.", "Um cão que percorre 20 m em 4 s tem 20 ÷ 4 = 5 m/s."],
+   visual: desenho(110, caixa(5,30,100,"20 m") + seta(105,52,130,52) + caixa(130,30,100,"÷ 4 s") + seta(230,52,255,52) + caixa(255,30,100,"5 m/s"), "Distância a dividir pelo tempo."),
+   dica: "As unidades ajudam: m/s é metros a dividir por segundos." }
+],
+"Química": [
+ { titulo: "Átomos, elementos e moléculas", foto: "Atom",
+   texto: ["O átomo tem um núcleo, com protões e neutrões, e eletrões à volta. Um elemento é definido pelo número de protões.", "Uma molécula junta átomos ligados entre si, como a água, H₂O."],
+   visual: tabela([["Partícula","Carga","Onde está"],["Protão","positiva","núcleo"],["Neutrão","nenhuma","núcleo"],["Eletrão","negativa","à volta"]]),
+   dica: "Protão positivo, neutrão neutro." }
+],
 "Anatomia": [
+ { titulo: "Termos de posição e regiões", foto: "Anatomical_terms_of_location",
+   texto: ["Os veterinários usam termos próprios para dizer onde está uma estrutura. O tórax tem o coração e os pulmões; o abdómen tem o estômago, o fígado, os intestinos e os rins."],
+   visual: tabela([["Termo","Significa"],["Cranial","para a cabeça"],["Caudal","para a cauda"],["Dorsal","para as costas"],["Ventral","para a barriga"],["Medial","mais perto da linha média"],["Lateral","mais longe da linha média"]]),
+   dica: "Cranial vem de crânio, caudal de cauda." },
  { titulo: "A coluna vertebral", foto: "Vertebral_column",
    texto: ["A coluna divide-se em cinco regiões: cervical (pescoço), torácica (onde se ligam as costelas), lombar, sagrada (vértebras fundidas) e caudal.", "Quase todos os mamíferos têm 7 cervicais. As outras regiões variam com a espécie."],
    visual: tabela([["Espécie","C","T","L","S"],["Cão","7","13","7","3"],["Gato","7","13","7","3"],["Cavalo","7","18","6","5"],["Bovino","7","13","6","5"]]),
